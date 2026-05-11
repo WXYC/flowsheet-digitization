@@ -153,6 +153,12 @@ Two important disambiguations for future readers:
 - **`core/calibration_compare.py` + `core/calibration_consensus.py`** (multi-reviewer text agreement + settled canonical merge) vs. **`core/calibration.py`** (extraction-model scoring against goldens). Distinct concerns, coincident naming — both belong. Don't refactor toward a single "calibration" module.
 - **`CALIBRATION_SCHEMA_VERSION`** (in `core/schema.py`) covers the four calibration on-disk shapes and evolves independently from **`SCHEMA_VERSION`** in `scripts/make_verifier_bundle.py` (which covers bundles).
 
+## Research adapters
+
+Production extraction goes through Gemini in `core/gemini.py`. The non-Gemini adapters in `scripts/calibrate_models.py` (`churro`, `qwen-vl`, `modal-churro`, `modal-qwen-vl`, `modal-qwen-vl-quad`, `local-quadrant-smoke`) are research-only: they exist as calibration regression alarms so a Gemini-side regression has something to compare against, and as a record of what we've tried. None of them are production candidates.
+
+Quality on the 5-golden set (matched rows out of 76): Gemini 3 Pro 68/76; modal-qwen-vl-quad 50/76; modal-qwen-vl 50/76 (with grammar-constrained decoding, 24/76 before); modal-churro 36/76. The best Modal adapter sits ~24% behind Gemini on quality while costing ~6× more per page (`modal-qwen-vl-quad` ≈ $0.06-0.12/page). Any dollar figure quoted in `scripts/calibrate_models.py` for a Modal adapter at corpus scale (e.g. "~$1200-1800") is exploration spend if we calibrated it on the full corpus — it is not a planned spend.
+
 ## Marker scheme
 
 Mirroring `request-o-matic` and `library-metadata-lookup`:
