@@ -15,8 +15,8 @@ Production vs. research adapters:
   `modal-qwen-vl-quad`) and the local Qwen/Churro adapters are kept
   here as RESEARCH adapters — they're calibration regression alarms,
   not a candidate production path. The best Modal adapter scored
-  50/76 matched rows on the 5-golden set; Gemini 3 Pro scored 68/76 on
-  the same set. Any cost band quoted below for a Modal adapter is
+  50/76 matched rows on the 5-golden set; Gemini (3 Pro when measured)
+  scored 68/76 on the same set. Any cost band quoted below for a Modal adapter is
   research/exploration spend if calibrated at corpus scale, not a
   planned production spend.
 
@@ -26,7 +26,9 @@ Models:
                    No API call. Use this as the baseline to compare against.
                    Maps `<stem>.png` to `data/results/**/<stem>.json` when
                    the stem encodes `<pdf-stem>-page<NN>` (the convention
-                   the golden README documents). Production parity check.
+                   the golden README documents). A baseline from stored
+                   extractions; it may be stale relative to the current
+                   production model or prompt.
 
   churro           [research] Run stanford-oval/churro-3B locally via
                    transformers. Requires: `pip install transformers torch
@@ -51,13 +53,13 @@ Models:
                    [research] Per-quadrant Qwen-VL on Modal: crops the page
                    into 4 sub-images plus a header strip and a footer strip,
                    calls the model 6x per page, assembles a PageResult
-                   locally. Eliminates cross-quadrant content placement
-                   errors that the single-shot `modal-qwen-vl` adapter
-                   still suffers. ~6x cost (~$0.06-0.12/page). Quality:
-                   50/76 on the 5 goldens, still below Gemini's 68/76 —
-                   the structural fix didn't close the gap. An 18K-page
-                   corpus run would cost ~$1200-1800 of *exploration*
-                   spend; this is not a planned spend.
+                   locally. Meant to eliminate the cross-quadrant content
+                   placement errors of the single-shot `modal-qwen-vl`
+                   adapter, but it scored the same 50/76 on the 5 goldens,
+                   still below Gemini's 68/76. ~6x the single-shot cost
+                   (~$0.06-0.12/page). A run over the ~16K-page corpus
+                   would cost ~$960-1920 of *exploration* spend; this is
+                   not a planned spend.
 
   local-quadrant-smoke
                    [research] Local-only crop-quality smoke check: runs
@@ -874,7 +876,8 @@ def main(argv: list[str]) -> int:
         "--models",
         default="gemini-stored",
         help=(
-            f"Comma-separated model names: {', '.join(_ADAPTER_BUILDERS)}. Default: gemini-stored."
+            f"Comma-separated model names: {', '.join(_ADAPTER_BUILDERS)}. Default: gemini-stored. "
+            "Every adapter except gemini-stored is research-only (see the module docstring)."
         ),
     )
     parser.add_argument(
